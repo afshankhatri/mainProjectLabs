@@ -1,0 +1,25 @@
+on landing page , in top section the button of ( ai-agents & chatbot ) & ( about ) is not working ... rest others are working    -  DONE
+(about section page is not created)
+
+
+set the Price according to your Budget     - DONE
+
+ai agent for chat on website itself
+
+Portfolio section/page ... the middle of portfolio page is empty     - DONE
+
+add real projects in portfolio ....
+
+the top 4 projects make them really good so that even the customer feels good while using it 
+
+update the emails with : afshan.barqlabs@gmail.com  - DONE
+
+remove https and put downloaded images 
+collect / save images and videos 
+put them in appropriate place 
+
+options to add testimonials... user can directly come to web and put the testimonial.... it will not get displayed directly it will come to us for review then we wil approve it then it will get uploaded
+
+create content in about section
+
+remove undwanted files -DONE
