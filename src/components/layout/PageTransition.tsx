@@ -4,10 +4,10 @@ import { ReactNode } from 'react';
 interface PageTransitionProps {
   children: ReactNode;
   pageKey: string;
-  isTransitioning: boolean;
+  isTransitioning?: boolean;
 }
 
-export function PageTransition({ children, pageKey, isTransitioning }: PageTransitionProps) {
+export function PageTransition({ children, pageKey, isTransitioning = false }: PageTransitionProps) {
   const slideVariants = {
     enter: {
       x: '100%',

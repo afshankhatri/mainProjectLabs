@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'motion/react';
 import { ModernHeader } from './components/layout/ModernHeader';
 import { ModernFooter } from './components/layout/ModernFooter';
@@ -7,91 +8,50 @@ import { PageTransition } from './components/layout/PageTransition';
 import { MouseTracker } from './components/layout/MouseTracker';
 import { DynamicBackground } from './components/layout/DynamicBackground';
 import { ModernHomePage } from './components/pages/ModernHomePage';
-import { ModernServicesPage } from './components/pages/ModernServicesPage';
-import { ModernContactPage } from './components/pages/ModernContactPage';
-import { ServiceDetailPage } from './components/pages/ServiceDetailPage';
-import { PortfolioPage } from './components/pages/PortfolioPage';
 
-// Enhanced placeholder components for other pages
-const PlaceholderPage = ({ title, onNavigate }: { title: string; onNavigate: (page: string) => void }) => (
+// Lazy load heavy pages for better initial load
+const ModernServicesPage = lazy(() => import('./components/pages/ModernServicesPage').then(m => ({ default: m.ModernServicesPage })));
+const ModernContactPage = lazy(() => import('./components/pages/ModernContactPage').then(m => ({ default: m.ModernContactPage })));
+const ServiceDetailPage = lazy(() => import('./components/pages/ServiceDetailPage').then(m => ({ default: m.ServiceDetailPage })));
+const PortfolioPage = lazy(() => import('./components/pages/PortfolioPage').then(m => ({ default: m.PortfolioPage })));
+const ProjectDetailPage = lazy(() => import('./components/pages/ProjectDetailPage').then(m => ({ default: m.ProjectDetailPage })));
+
+// Placeholder components for future pages
+const PlaceholderPage = ({ title }: { title: string }) => (
   <div className="min-h-screen bg-background flex items-center justify-center pt-24 transition-colors duration-300">
     <div className="text-center">
       <h1 className="font-display text-4xl mb-4 text-foreground animate-fade-in-up">{title}</h1>
       <p className="text-muted-foreground mb-8 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>This page is coming soon.</p>
-      <button
-        onClick={() => onNavigate('home')}
-        className="text-primary hover:underline transition-colors animate-fade-in-up hover-target"
-        style={{ animationDelay: '0.4s' }}
-      >
-        Back to Home
-      </button>
+    </div>
+  </div>
+);
+
+// Loading fallback component
+const PageLoader = () => (
+  <div className="min-h-screen bg-background flex items-center justify-center pt-24">
+    <div className="text-center">
+      <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mx-auto mb-4"></div>
+      <p className="text-muted-foreground">Loading...</p>
     </div>
   </div>
 );
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true);
-  const [currentPage, setCurrentPage] = useState('home');
-  const [isTransitioning, setIsTransitioning] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const location = useLocation();
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
+  useEffect(() => {
+    // Scroll to top on route change
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
   const handleLoadingComplete = () => {
     setIsLoading(false);
-  };
-
-  const handleNavigate = (page: string) => {
-    if (page === currentPage) return;
-
-  
-    
-    setIsTransitioning(true);
-    
-    // Create smooth transition effect
-    setTimeout(() => {
-      setCurrentPage(page);
-      window.scrollTo(0, 0);
-      
-      // End transition after page loads
-      setTimeout(() => {
-        setIsTransitioning(false);
-      }, 300);
-    }, 400);
-  };
- 
-  const renderPage = () => {
-    // Check if it's a service detail page
-    if (currentPage.startsWith('service-')) {
-      return <ServiceDetailPage serviceId={currentPage} onNavigate={handleNavigate} />;
-    }
-
-    switch (currentPage) {
-      case 'home':
-        return <ModernHomePage onNavigate={handleNavigate} />;
-      case 'services':
-        return <ModernServicesPage onNavigate={handleNavigate} />;
-      case 'contact':
-        return <ModernContactPage onNavigate={handleNavigate} />;
-      case 'portfolio':
-        return <PortfolioPage onNavigate={handleNavigate} />;
-      case 'pricing':
-        return <PlaceholderPage title="Pricing" onNavigate={handleNavigate} />;
-      // case 'about':
-      //   return <PlaceholderPage title="About Us" onNavigate={handleNavigate} />;
-      case 'testimonials':
-        return <PlaceholderPage title="Testimonials" onNavigate={handleNavigate} />;
-      case 'blog':
-        return <PlaceholderPage title="Blog" onNavigate={handleNavigate} />;
-      case 'privacy':
-        return <PlaceholderPage title="Privacy Policy" onNavigate={handleNavigate} />;
-      case 'terms':
-        return <PlaceholderPage title="Terms of Service" onNavigate={handleNavigate} />;
-      default:
-        return <ModernHomePage onNavigate={handleNavigate} />;
-    }
   };
 
   // Don't render anything until mounted (prevents hydration issues)
@@ -118,18 +78,29 @@ export default function App() {
       <AnimatePresence>
         {!isLoading && (
           <div className="relative z-10">
-            <ModernHeader currentPage={currentPage} onNavigate={handleNavigate} />
+            <ModernHeader />
             
-            <PageTransition 
-              pageKey={currentPage} 
-              isTransitioning={isTransitioning}
-            >
+            <PageTransition pageKey={location.pathname}>
               <main className="relative">
-                {renderPage()}
+                <Suspense fallback={<PageLoader />}>
+                  <Routes>
+                    <Route path="/" element={<ModernHomePage />} />
+                    <Route path="/services" element={<ModernServicesPage />} />
+                    <Route path="/services/:serviceId" element={<ServiceDetailPage />} />
+                    <Route path="/contact" element={<ModernContactPage />} />
+                    <Route path="/portfolio" element={<PortfolioPage />} />
+                    <Route path="/portfolio/:projectId" element={<ProjectDetailPage />} />
+                    <Route path="/pricing" element={<PlaceholderPage title="Pricing" />} />
+                    <Route path="/testimonials" element={<PlaceholderPage title="Testimonials" />} />
+                    <Route path="/blog" element={<PlaceholderPage title="Blog" />} />
+                    <Route path="/privacy" element={<PlaceholderPage title="Privacy Policy" />} />
+                  <Route path="/terms" element={<PlaceholderPage title="Terms of Service" />} />
+                  </Routes>
+                </Suspense>
               </main>
             </PageTransition>
             
-            <ModernFooter onNavigate={handleNavigate} />
+            <ModernFooter />
           </div>
         )}
       </AnimatePresence>

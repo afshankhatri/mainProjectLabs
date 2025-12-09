@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, memo, type KeyboardEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Badge } from '../ui/badge';
@@ -7,97 +8,15 @@ import {
   Code, Bot, Palette, Smartphone, Video
 } from 'lucide-react';
 import { ImageWithFallback } from '../ux/ImageWithFallback';
+import projects from '../../data/projects';
 
-interface PortfolioPageProps {
-  onNavigate: (page: string) => void;
-}
-
-
-export function PortfolioPage({ onNavigate }: PortfolioPageProps) {
+export const PortfolioPage = memo(function PortfolioPage() {
+  const navigate = useNavigate();
   const [activeFilter, setActiveFilter] = useState('all');
   const [visibleProjects, setVisibleProjects] = useState<number[]>([]);
   const sectionRef = useRef<HTMLDivElement>(null);
 
-  const projects = [
-    {
-      id: 1,
-      title: "E-commerce Platform",
-      category: "web-development",
-      service: "Web Development",
-      description: "A modern e-commerce platform with advanced features and seamless user experience.",
-      image: "https://images.unsplash.com/photo-1748326650737-33500fdfda30?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxsb2dvJTIwZGVzaWduJTIwYnJhbmRpbmd8ZW58MXx8fHwxNzU3OTY0MzQxfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      technologies: ["React", "Next.js", "Stripe", "MongoDB"],
-      client: "RetailCorp",
-      duration: "3 months",
-      rating: 5,
-      featured: true
-    },
-    {
-      id: 2,
-      title: "AI Customer Support Bot",
-      category: "ai-chatbot",
-      service: "AI Agents",
-      description: "Intelligent chatbot that reduced customer service costs by 60% while improving satisfaction.",
-      image: "https://images.unsplash.com/photo-1625314887424-9f190599bd56?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxhcnRpZmljaWFsJTIwaW50ZWxsaWdlbmNlJTIwcm9ib3R8ZW58MXx8fHwxNzU3OTQ4MzU1fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      technologies: ["OpenAI", "Python", "React", "WebSocket"],
-      client: "TechSupport Inc",
-      duration: "2 months",
-      rating: 5,
-      featured: true
-    },
-    {
-      id: 3,
-      title: "Brand Identity Package",
-      category: "logo-design",
-      service: "Logo Design",
-      description: "Complete brand identity including logo, color palette, and brand guidelines.",
-      image: "https://images.unsplash.com/photo-1649000808933-1f4aac7cad9a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx3ZWIlMjBkZXNpZ24lMjBwb3J0Zm9saW98ZW58MXx8fHwxNzU3ODkzNzc4fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      technologies: ["Illustrator", "Figma", "Photoshop"],
-      client: "StartupX",
-      duration: "1 month",
-      rating: 5,
-      featured: false
-    },
-    {
-      id: 4,
-      title: "Mobile Banking App",
-      category: "ui-ux-design",
-      service: "UI/UX Design",
-      description: "Intuitive mobile banking app with advanced security features and seamless UX.",
-      image: "https://images.unsplash.com/photo-1597740985671-2a8a3b80502e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtb2JpbGUlMjBhcHAlMjBkZXNpZ258ZW58MXx8fHwxNzU3OTY5OTQwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      technologies: ["Figma", "Principle", "Adobe XD"],
-      client: "FinanceBank",
-      duration: "4 months",
-      rating: 5,
-      featured: true
-    },
-    {
-      id: 5,
-      title: "Product Launch Video",
-      category: "video-editing",
-      service: "Video Editing",
-      description: "Cinematic product launch video that achieved 2M+ views and 15% conversion rate.",
-      image: "https://images.unsplash.com/photo-1682506457554-b34c9682e985?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx2aWRlbyUyMGVkaXRpbmclMjBpbnRlcmZhY2V8ZW58MXx8fHwxNzU3OTIyMzkzfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      technologies: ["After Effects", "Premiere Pro", "Cinema 4D"],
-      client: "InnovateTech",
-      duration: "6 weeks",
-      rating: 5,
-      featured: true
-    },
-    {
-      id: 6,
-      title: "SaaS Dashboard",
-      category: "web-development",
-      service: "Web Development",
-      description: "Complex analytics dashboard with real-time data visualization and reporting.",
-      image: "https://images.unsplash.com/photo-1649000808933-1f4aac7cad9a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx3ZWIlMjBkZXNpZ24lMjBwb3J0Zm9saW98ZW58MXx8fHwxNzU3ODkzNzc4fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      technologies: ["React", "D3.js", "Node.js", "PostgreSQL"],
-      client: "DataCorp",
-      duration: "5 months",
-      rating: 5,
-      featured: false
-    }
-  ];
+  // projects are imported from shared data module
 
   const filters = [
     { id: 'all', label: 'All Projects', icon: Filter },
@@ -179,6 +98,25 @@ export function PortfolioPage({ onNavigate }: PortfolioPageProps) {
                     isVisible ? 'animate-scale-in opacity-100' : 'opacity-0'
                   }`}
                   style={{ animationDelay: `${index * 0.1}s` }}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => {
+                    if (project.liveUrl) {
+                      // redirect to live project URL in the same tab
+                      window.location.assign(project.liveUrl);
+                    } else {
+                      navigate(`/portfolio/${project.id}`);
+                    }
+                  }}
+                  onKeyDown={(e: KeyboardEvent) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      if (project.liveUrl) {
+                        window.location.assign(project.liveUrl);
+                      } else {
+                        navigate(`/portfolio/${project.id}`);
+                      }
+                    }
+                  }}
                 >
                   <div className="relative h-64 overflow-hidden">
                     <ImageWithFallback
@@ -187,22 +125,19 @@ export function PortfolioPage({ onNavigate }: PortfolioPageProps) {
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <div className="flex space-x-4">
-                        <Button size="sm" variant="secondary">
-                          <Eye size={16} className="mr-2" />
-                          View
-                        </Button>
-                        {project.service === 'Video Editing' && (
-                          <Button size="sm" variant="secondary">
-                            <Play size={16} className="mr-2" />
-                            Play
-                          </Button>
-                        )}
-                        <Button size="sm" variant="secondary">
-                          <ExternalLink size={16} className="mr-2" />
-                          Live
-                        </Button>
-                      </div>
+                              <div className="flex space-x-4">
+                                <Button size="sm" variant="secondary">
+                                  <Eye size={16} className="mr-2" />
+                                  View
+                                </Button>
+                                {project.service === 'Video Editing' && (
+                                  <Button size="sm" variant="secondary">
+                                    <Play size={16} className="mr-2" />
+                                    Play
+                                  </Button>
+                                )}
+                                {/* Removed Live button per request */}
+                              </div>
                     </div>
                     <div className="absolute top-4 left-4">
                       <Badge className="bg-gradient-primary text-white border-0">
@@ -309,6 +244,24 @@ export function PortfolioPage({ onNavigate }: PortfolioPageProps) {
                     isVisible ? 'animate-scale-in opacity-100' : 'opacity-0'
                   }`}
                   style={{ animationDelay: `${index * 0.1}s` }}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => {
+                    if (project.liveUrl) {
+                      window.location.assign(project.liveUrl);
+                    } else {
+                      navigate(`/portfolio/${project.id}`);
+                    }
+                  }}
+                  onKeyDown={(e: KeyboardEvent) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      if (project.liveUrl) {
+                        window.location.assign(project.liveUrl);
+                      } else {
+                        navigate(`/portfolio/${project.id}`);
+                      }
+                    }
+                  }}
                 >
                   <div className="relative h-48 overflow-hidden">
                     <ImageWithFallback
@@ -371,7 +324,7 @@ export function PortfolioPage({ onNavigate }: PortfolioPageProps) {
               Let's create something amazing together.
             </p>
             <Button
-              onClick={() => onNavigate('contact')}
+              onClick={() => navigate('/contact')}
               className="bg-gradient-primary hover:opacity-90 hover:scale-105 transition-all"
             >
               <span>Get Started</span>
@@ -381,10 +334,11 @@ export function PortfolioPage({ onNavigate }: PortfolioPageProps) {
       </section>
     </div>
   );
-}
-
+});
 
 
 
 
 // add real projects in portfolio page
+
+export default PortfolioPage;

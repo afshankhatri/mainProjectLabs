@@ -1,10 +1,10 @@
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Mail, Phone, MapPin } from 'lucide-react';
 
-interface ModernFooterProps {
-  onNavigate: (page: string) => void;
-}
+export function ModernFooter() {
+  const navigate = useNavigate();
+  const location = useLocation();
 
-export function ModernFooter({ onNavigate }: ModernFooterProps) {
   const coreServices = [
     'Web Development',
     'AI Agents & ',
@@ -23,14 +23,22 @@ export function ModernFooter({ onNavigate }: ModernFooterProps) {
 
   const handleTestimonialsClick = () => {
     // If we're not on home page, navigate to home first
-    onNavigate('home');
-    // Then scroll to testimonials section after a brief delay
-    setTimeout(() => {
+    if (location.pathname !== '/') {
+      navigate('/');
+      // Then scroll to testimonials section after a brief delay
+      setTimeout(() => {
+        const testimonialsSection = document.querySelector('[data-section="testimonials"]');
+        if (testimonialsSection) {
+          testimonialsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 100);
+    } else {
+      // If already on home page, just scroll
       const testimonialsSection = document.querySelector('[data-section="testimonials"]');
       if (testimonialsSection) {
         testimonialsSection.scrollIntoView({ behavior: 'smooth' });
       }
-    }, 100);
+    }
   };
 
   return (
@@ -68,7 +76,7 @@ export function ModernFooter({ onNavigate }: ModernFooterProps) {
               {coreServices.map((service) => (
                 <li key={service}>
                   <button
-                    onClick={() => onNavigate('services')}
+                    onClick={() => navigate('/services')}
                     className="text-muted-foreground hover:text-primary transition-colors text-sm text-left"
                   >
                     {service}
@@ -85,7 +93,7 @@ export function ModernFooter({ onNavigate }: ModernFooterProps) {
               {otherServices.map((service) => (
                 <li key={service}>
                   <button
-                    onClick={() => onNavigate('services')}
+                    onClick={() => navigate('/services')}
                     className="text-muted-foreground hover:text-primary transition-colors text-sm text-left"
                   >
                     {service}
@@ -101,15 +109,15 @@ export function ModernFooter({ onNavigate }: ModernFooterProps) {
             <ul className="space-y-2">
               <li>
                 <button
-                  onClick={() => onNavigate('about')}
+                  onClick={() => navigate('/')}
                   className="text-muted-foreground hover:text-primary transition-colors text-sm"
                 >
-                  About
+                  Home
                 </button>
               </li>
               <li>
                 <button
-                  onClick={() => onNavigate('portfolio')}
+                  onClick={() => navigate('/portfolio')}
                   className="text-muted-foreground hover:text-primary transition-colors text-sm"
                 >
                   Portfolio
@@ -117,7 +125,7 @@ export function ModernFooter({ onNavigate }: ModernFooterProps) {
               </li>
               <li>
                 <button
-                  onClick={() => onNavigate('pricing')}
+                  onClick={() => navigate('/pricing')}
                   className="text-muted-foreground hover:text-primary transition-colors text-sm"
                 >
                   Pricing
@@ -133,7 +141,7 @@ export function ModernFooter({ onNavigate }: ModernFooterProps) {
               </li>
               <li>
                 <button
-                  onClick={() => onNavigate('blog')}
+                  onClick={() => navigate('/blog')}
                   className="text-muted-foreground hover:text-primary transition-colors text-sm"
                 >
                   Blog
@@ -141,7 +149,7 @@ export function ModernFooter({ onNavigate }: ModernFooterProps) {
               </li>
               <li>
                 <button
-                  onClick={() => onNavigate('contact')}
+                  onClick={() => navigate('/contact')}
                   className="text-muted-foreground hover:text-primary transition-colors text-sm"
                 >
                   Contact
@@ -157,13 +165,13 @@ export function ModernFooter({ onNavigate }: ModernFooterProps) {
           </p>
           <div className="flex space-x-6 mt-4 md:mt-0">
             <button
-              onClick={() => onNavigate('privacy')}
+              onClick={() => navigate('/privacy')}
               className="text-muted-foreground hover:text-primary transition-colors text-sm"
             >
               Privacy Policy
             </button>
             <button
-              onClick={() => onNavigate('terms')}
+              onClick={() => navigate('/terms')}
               className="text-muted-foreground hover:text-primary transition-colors text-sm"
             >
               Terms of Service

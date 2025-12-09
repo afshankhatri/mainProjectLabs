@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, memo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
@@ -11,13 +12,8 @@ import {
 import { ImageWithFallback } from '../ux/ImageWithFallback';
 import { FloatingElement } from '../layout/MouseTracker';
 
-interface ModernServicesPageProps {
-// interface ModernServicesPageFixedProps {
-  onNavigate: (page: string) => void;
-}
-
-export function ModernServicesPage({ onNavigate }: ModernServicesPageProps) {
-// export function ModernServicesPageFixed({ onNavigate }: ModernServicesPageFixedProps) {
+export const ModernServicesPage = memo(function ModernServicesPage() {
+  const navigate = useNavigate();
   const [visibleSections, setVisibleSections] = useState<string[]>([]);
   const pageRef = useRef<HTMLDivElement>(null);
 
@@ -217,7 +213,7 @@ export function ModernServicesPage({ onNavigate }: ModernServicesPageProps) {
                 >
                   <Card
                     className="group cursor-pointer p-0 overflow-hidden border-0 bg-gradient-card backdrop-blur-sm shadow-lg hover:shadow-xl transition-all duration-500 interactive-element hover-target transform-3d"
-                    onClick={() => onNavigate(`service-${service.id.replace('ai-chatbot', 'ai-agents-chatbot')}`)}
+                    onClick={() => navigate(`/services/${service.id.replace('ai-chatbot', 'ai-agents-chatbot')}`)}
                   >
                     <div className="grid md:grid-cols-2">
                       {/* Image */}
@@ -283,9 +279,9 @@ export function ModernServicesPage({ onNavigate }: ModernServicesPageProps) {
                         >
                           <Button
                             className="w-full bg-gradient-primary hover:opacity-90 transition-all text-white border-0 btn-enhanced"
-                            onClick={(e) => {
+                            onClick={(e: React.MouseEvent) => {
                               e.stopPropagation();
-                              onNavigate('contact');
+                              navigate('/contact');
                             }}
                           >
                             <span>Get Quote</span>
@@ -347,7 +343,7 @@ export function ModernServicesPage({ onNavigate }: ModernServicesPageProps) {
                 >
                   <Card
                     className="p-6 bg-gradient-card backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-300 group cursor-pointer interactive-element hover-target"
-                    onClick={() => onNavigate('contact')}
+                    onClick={() => navigate('/contact')}
                   >
                     <div className="flex items-center mb-4">
                       <div className="bg-gradient-primary p-3 rounded-lg mr-4">
@@ -418,7 +414,7 @@ export function ModernServicesPage({ onNavigate }: ModernServicesPageProps) {
             >
               <Button
                 size="lg"
-                onClick={() => onNavigate('contact')}
+                onClick={() => navigate('/contact')}
                 className="bg-white text-primary hover:bg-white/90 transition-all btn-enhanced hover-target"
               >
                 <span>Get Free Quote</span>
@@ -432,7 +428,7 @@ export function ModernServicesPage({ onNavigate }: ModernServicesPageProps) {
               <Button
                 variant="outline"
                 size="lg"
-                onClick={() => onNavigate('portfolio')}
+                onClick={() => navigate('/portfolio')}
                 className="border-white text-white hover:bg-white hover:text-primary transition-all hover-target glass"
               >
                 <span>View Portfolio</span>
@@ -443,4 +439,6 @@ export function ModernServicesPage({ onNavigate }: ModernServicesPageProps) {
       </section>
     </div>
   );
-}
+});
+
+export default ModernServicesPage;

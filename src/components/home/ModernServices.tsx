@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card } from '../ui/card';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -8,11 +9,8 @@ import {
 } from 'lucide-react';
 import { ImageWithFallback } from '../ux/ImageWithFallback';
 
-interface ModernServicesProps {
-  onNavigate: (page: string) => void;
-} 
-
-export function ModernServices({ onNavigate }: ModernServicesProps) {
+export function ModernServices() {
+  const navigate = useNavigate();
   const [visibleCards, setVisibleCards] = useState<number[]>([]);
   const sectionRef = useRef<HTMLDivElement>(null);
 
@@ -116,7 +114,7 @@ export function ModernServices({ onNavigate }: ModernServicesProps) {
                   isVisible ? 'animate-scale-in opacity-100' : 'opacity-0'
                 }`}
                 style={{ animationDelay: `${index * 0.1}s` }}
-                onClick={() => onNavigate(`service-${service.id}`)}
+                onClick={() => navigate(`/services/${service.id}`)}
               >
                 {/* Popular Badge */}
                 {service.popular && (
@@ -188,7 +186,7 @@ export function ModernServices({ onNavigate }: ModernServicesProps) {
           </p>
           <Button
             variant="outline"
-            onClick={() => onNavigate('services')}
+            onClick={() => navigate('/services')}
             className="bg-white/60 dark:bg-card/60 backdrop-blur-sm hover:bg-white/80 dark:hover:bg-card/80"
           >
             View All Services

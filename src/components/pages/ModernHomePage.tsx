@@ -3,19 +3,15 @@ import { ModernServices } from '../home/ModernServices';
 import { TestimonialsCarousel } from '../home/TestimonialsCarousel';
 import { CTASection } from '../home/CTASection';
 
-interface ModernHomePageProps {
-  onNavigate: (page: string) => void;
-}
-
-export function ModernHomePage({ onNavigate }: ModernHomePageProps) {
+export function ModernHomePage() {
   return (
     <div className="min-h-screen">
-      <ModernHero onNavigate={onNavigate} />
-      <ModernServices onNavigate={onNavigate} />
+      <ModernHero />
+      <ModernServices />
       <div data-section="testimonials">
         <TestimonialsCarousel />
       </div>
-      <CTASection onNavigate={onNavigate} />
+      <CTASection />
     </div>
   );
-} 
+}
