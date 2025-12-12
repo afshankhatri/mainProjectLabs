@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, memo } from 'react';
 import { motion } from 'motion/react';
 
 interface LoadingAnimationProps {
   onComplete: () => void;
 }
 
-export function LoadingAnimation({ onComplete }: LoadingAnimationProps) {
+export const LoadingAnimation = memo(function LoadingAnimation({ onComplete }: LoadingAnimationProps) {
   const [progress, setProgress] = useState(0);
   const [showLogo, setShowLogo] = useState(false);
 
@@ -13,18 +13,18 @@ export function LoadingAnimation({ onComplete }: LoadingAnimationProps) {
     // Start logo animation after brief delay
     const logoTimer = setTimeout(() => setShowLogo(true), 300);
     
-    // Simulate loading progress
+    // Simulate loading progress - faster completion
     const progressInterval = setInterval(() => {
       setProgress(prev => {
         if (prev >= 100) {
           clearInterval(progressInterval);
           // Complete loading after progress reaches 100%
-          setTimeout(onComplete, 800);
+          setTimeout(onComplete, 600);
           return 100;
         }
-        return prev + Math.random() * 15 + 5;
+        return prev + Math.random() * 20 + 10;
       });
-    }, 150);
+    }, 200);
 
     return () => {
       clearTimeout(logoTimer);
@@ -43,27 +43,27 @@ export function LoadingAnimation({ onComplete }: LoadingAnimationProps) {
       }}
       transition={{ duration: 0.8, ease: "easeInOut" }}
     >
-      {/* Animated Background Elements */}
+      {/* Reduced Animated Background Elements - 6 to 2 */}
       <div className="absolute inset-0 overflow-hidden">
-        {[...Array(6)].map((_, i) => (
+        {[...Array(2)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute rounded-full opacity-10"
+            className="absolute rounded-full opacity-10 will-change-transform"
             style={{
               background: `linear-gradient(45deg, var(--primary), var(--accent))`,
-              width: Math.random() * 400 + 100,
-              height: Math.random() * 400 + 100,
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
+              width: 300 + (i * 150),
+              height: 300 + (i * 150),
+              left: `${(i * 40 + 10)}%`,
+              top: `${(i * 30 + 20)}%`,
             }}
             animate={{
-              x: [0, Math.random() * 100 - 50],
-              y: [0, Math.random() * 100 - 50],
-              rotate: [0, 360],
-              scale: [0.8, 1.2, 0.8],
+              x: [0, Math.random() * 50 - 25],
+              y: [0, Math.random() * 50 - 25],
+              rotate: [0, 180],
+              scale: [0.9, 1.1, 0.9],
             }}
             transition={{
-              duration: Math.random() * 10 + 10,
+              duration: 15 + (i * 5),
               repeat: Infinity,
               ease: "easeInOut",
             }}
@@ -80,12 +80,10 @@ export function LoadingAnimation({ onComplete }: LoadingAnimationProps) {
             opacity: 1, 
             y: 0, 
             scale: 1,
-            rotateY: [0, 360, 0]
           } : {}}
           transition={{ 
-            duration: 1.2, 
+            duration: 1, 
             ease: "easeOut",
-            rotateY: { duration: 2, ease: "easeInOut" }
           }}
           className="mb-12"
         >
@@ -93,13 +91,13 @@ export function LoadingAnimation({ onComplete }: LoadingAnimationProps) {
             <span className="text-gradient relative">
               BarqLabs
               <motion.div
-                className="absolute inset-0 bg-gradient-primary opacity-20 blur-xl"
+                className="absolute inset-0 bg-gradient-primary opacity-20 blur-xl will-change-transform"
                 animate={{
-                  scale: [1, 1.2, 1],
-                  opacity: [0.2, 0.4, 0.2],
+                  scale: [1, 1.15, 1],
+                  opacity: [0.2, 0.35, 0.2],
                 }}
                 transition={{
-                  duration: 2,
+                  duration: 2.5,
                   repeat: Infinity,
                   ease: "easeInOut"
                 }}
@@ -110,39 +108,27 @@ export function LoadingAnimation({ onComplete }: LoadingAnimationProps) {
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.8, duration: 0.6 }}
+            transition={{ delay: 0.6, duration: 0.5 }}
             className="text-xl text-muted-foreground"
           >
             Transforming Ideas Into Digital Excellence
           </motion.p>
         </motion.div>
 
-        {/* Progress Bar */}
+        {/* Progress Bar - Simplified */}
         <motion.div
           initial={{ opacity: 0, width: 0 }}
           animate={{ opacity: 1, width: "300px" }}
-          transition={{ delay: 1, duration: 0.8 }}
+          transition={{ delay: 0.8, duration: 0.6 }}
           className="mx-auto mb-8"
         >
           <div className="h-1 bg-border rounded-full overflow-hidden">
             <motion.div
-              className="h-full bg-gradient-primary rounded-full relative"
+              className="h-full bg-gradient-primary rounded-full relative will-change-transform"
               initial={{ width: 0 }}
               animate={{ width: `${Math.min(progress, 100)}%` }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
-            >
-              <motion.div
-                className="absolute inset-0 bg-white/30 rounded-full"
-                animate={{
-                  x: [-100, 400],
-                }}
-                transition={{
-                  duration: 1.5,
-                  repeat: Infinity,
-                  ease: "easeInOut"
-                }}
-              />
-            </motion.div>
+              transition={{ duration: 0.2, ease: "easeOut" }}
+            />
           </div>
           
           <motion.p
@@ -199,4 +185,4 @@ export function LoadingAnimation({ onComplete }: LoadingAnimationProps) {
       />
     </motion.div>
   );
-}
+});

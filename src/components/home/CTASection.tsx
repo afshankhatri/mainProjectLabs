@@ -1,12 +1,10 @@
+import { useNavigate } from 'react-router-dom';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { CheckCircle, Zap, Clock, Users } from 'lucide-react';
 
-interface CTASectionProps {
-  onNavigate: (page: string) => void;
-}
-
-export function CTASection({ onNavigate }: CTASectionProps) {
+export function CTASection() {
+  const navigate = useNavigate();
   const guarantees = [
     {
       icon: CheckCircle,
@@ -54,7 +52,7 @@ export function CTASection({ onNavigate }: CTASectionProps) {
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
           <Button
             size="lg"
-            onClick={() => onNavigate('contact')}
+            onClick={() => navigate('/contact')}
             className="bg-white text-primary hover:bg-white/90 hover:scale-105 transition-all shadow-lg"
           >
             Get Started Today
@@ -62,7 +60,7 @@ export function CTASection({ onNavigate }: CTASectionProps) {
           <Button
             variant="outline"
             size="lg"
-            onClick={() => onNavigate('pricing')}
+            onClick={() => navigate('/pricing')}
             className="bg-white text-primary hover:bg-white/90 hover:scale-105 transition-all shadow-lg"
           >
             View Pricing

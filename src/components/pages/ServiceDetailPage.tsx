@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, memo } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Badge } from '../ui/badge';
@@ -9,16 +10,13 @@ import {
 } from 'lucide-react';
 import { ImageWithFallback } from '../ux/ImageWithFallback';  
 
-interface ServiceDetailPageProps {
-  serviceId: string;
-  onNavigate: (page: string) => void; 
-}
-
-export function ServiceDetailPage({ serviceId, onNavigate }: ServiceDetailPageProps) {
+export const ServiceDetailPage = memo(function ServiceDetailPage() {
+  const { serviceId } = useParams<{ serviceId: string }>();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('overview');
 
   const serviceData = {
-    'service-video-editing': {
+    'video-editing': {
       icon: Video,
       title: "Video Editing",
       subtitle: "Professional video production and editing services",
@@ -46,7 +44,7 @@ export function ServiceDetailPage({ serviceId, onNavigate }: ServiceDetailPagePr
         { title: "Social Media Campaign", type: "Social Media", thumbnail: "https://images.unsplash.com/photo-1682506457554-b34c9682e985?w=400" }
       ]
     },
-    'service-ui-ux-design': {
+    'ui-ux-design': {
       icon: Smartphone,
       title: "UI/UX Design",
       subtitle: "User-centered design solutions",
@@ -74,7 +72,7 @@ export function ServiceDetailPage({ serviceId, onNavigate }: ServiceDetailPagePr
         { title: "Portfolio Website", type: "Website", thumbnail: "https://images.unsplash.com/photo-1618761714954-0b8cd0026356?w=400" }
       ]
     },
-    'service-logo-design': {
+    'logo-design': {
       icon: Palette,
       title: "Logo Design",
       subtitle: "Memorable brand identities",
@@ -167,7 +165,7 @@ export function ServiceDetailPage({ serviceId, onNavigate }: ServiceDetailPagePr
       <div className="min-h-screen bg-background flex items-center justify-center pt-24">
         <div className="text-center">
           <h1 className="font-display text-4xl mb-4">Service Not Found</h1>
-          <Button onClick={() => onNavigate('home')}>
+          <Button onClick={() => navigate('/services')}>
             <ArrowLeft size={16} className="mr-2" />
             Back to Home 
           </Button>
@@ -186,7 +184,7 @@ export function ServiceDetailPage({ serviceId, onNavigate }: ServiceDetailPagePr
           <div className="flex items-center mb-6">
             <Button
               variant="ghost"
-              onClick={() => onNavigate('home')}
+              onClick={() => navigate('/services')}
               className="mr-4 p-2"
             >
               <ArrowLeft size={20} />
@@ -216,7 +214,7 @@ export function ServiceDetailPage({ serviceId, onNavigate }: ServiceDetailPagePr
               </div>
               <Button
                 size="lg"
-                onClick={() => onNavigate('contact')}
+                onClick={() => navigate('/contact')}
                 className="bg-gradient-primary hover:opacity-90 hover:scale-105 transition-all"
               >
                 Send a Query
@@ -293,14 +291,14 @@ export function ServiceDetailPage({ serviceId, onNavigate }: ServiceDetailPagePr
                     Get a custom quote for your {service.title.toLowerCase()} project.
                   </p>
                   <Button
-                    onClick={() => onNavigate('contact')}
+                    onClick={() => navigate('/contact')}
                     className="w-full bg-gradient-primary hover:opacity-90 mb-4"
                   >
                     Send a Query
                   </Button>
                   <Button
                     variant="outline"
-                    onClick={() => onNavigate('portfolio')}
+                    onClick={() => navigate('/portfolio')}
                     className="w-full"
                   >
                     View All Work
@@ -392,7 +390,7 @@ export function ServiceDetailPage({ serviceId, onNavigate }: ServiceDetailPagePr
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button
               size="lg"
-              onClick={() => onNavigate('contact')}
+              onClick={() => navigate('/contact')}
               className="bg-gradient-primary hover:opacity-90 hover:scale-105 transition-all"
             >
               Send a Query
@@ -400,7 +398,7 @@ export function ServiceDetailPage({ serviceId, onNavigate }: ServiceDetailPagePr
             <Button
               variant="outline"
               size="lg"
-              onClick={() => onNavigate('services')}
+              onClick={() => navigate('/services')}
             >
               View All Services
             </Button>
@@ -409,4 +407,6 @@ export function ServiceDetailPage({ serviceId, onNavigate }: ServiceDetailPagePr
       </section>
     </div>
   );
-}
+});
+
+export default ServiceDetailPage;

@@ -1,15 +1,13 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { ChevronRight, Sparkles } from 'lucide-react';
 import { FloatingElement, ParallaxElement } from '../layout/MouseTracker';
 
-interface ModernHeroProps {
-  onNavigate: (page: string) => void;
-}
-
-export function ModernHero({ onNavigate }: ModernHeroProps) {
+export function ModernHero() {
+  const navigate = useNavigate();
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -34,7 +32,7 @@ export function ModernHero({ onNavigate }: ModernHeroProps) {
             <Badge 
               variant="secondary" 
               className="mb-8 bg-white/80 dark:bg-card/80 text-primary border border-primary/20 backdrop-blur-sm hover:scale-105 transition-transform cursor-pointer"
-              onClick={() => onNavigate('services')}
+              onClick={() => navigate('/services')}
             >
               <Sparkles size={14} className="mr-2" />
               Premium Tech-Creative Services
@@ -77,7 +75,7 @@ export function ModernHero({ onNavigate }: ModernHeroProps) {
                   variant="outline"
                   className="px-4 py-2 bg-white/60 dark:bg-card/60 backdrop-blur-sm border-border/50 hover:border-primary/50 hover:bg-white/80 dark:hover:bg-card/80 transition-all cursor-pointer hover:scale-105"
                   style={{ animationDelay: `${(index + 5) * 100}ms` }}
-                  onClick={() => onNavigate(`service-${service.toLowerCase().replace(/[^a-z0-9]/g, '-')}`)}
+                  onClick={() => navigate(`/services/${service.toLowerCase().replace(/[^a-z0-9]/g, '-')}`)}
                 >
                   {service}
                 </Badge>
@@ -99,7 +97,7 @@ export function ModernHero({ onNavigate }: ModernHeroProps) {
               >
                 <Button 
                   size="lg"
-                  onClick={() => onNavigate('services')}
+                  onClick={() => navigate('/services')}
                   className="bg-gradient-primary hover:opacity-90 transition-all shadow-lg hover:shadow-xl group hover-target btn-enhanced animate-pulse-glow"
                 >
                   <span>Work With The Best</span>
@@ -114,7 +112,7 @@ export function ModernHero({ onNavigate }: ModernHeroProps) {
                 <Button 
                   variant="outline"
                   size="lg"
-                  onClick={() => onNavigate('portfolio')}
+                  onClick={() => navigate('/portfolio')}
                   className="border-border bg-white/60 dark:bg-card/60 backdrop-blur-sm hover:bg-white/80 dark:hover:bg-card/80 transition-all hover-target glass"
                 >
                   <span>View Our Portfolio</span>

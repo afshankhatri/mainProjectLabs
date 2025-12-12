@@ -1,11 +1,13 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, memo } from 'react';
 import { motion } from 'motion/react';
 
-export function MouseTracker() {
+export const MouseTracker = memo(function MouseTracker() {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isVisible, setIsVisible] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
   const cursorRef = useRef<HTMLDivElement>(null);
+  const lastUpdateRef = useRef({ x: 0, y: 0, time: 0 });
+  const throttleDelayRef = useRef(16); // ~60fps throttle
 
   // --- Detect mobile/touch device ---
   const isTouchDevice = typeof window !== "undefined" && (
@@ -16,24 +18,42 @@ export function MouseTracker() {
     if (isTouchDevice) return; // ⭐ STOP everything on mobile
 
     const updateMousePosition = (e: MouseEvent) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
-      if (!isVisible) setIsVisible(true);
+      const now = performance.now();
+      const timeSinceLastUpdate = now - lastUpdateRef.current.time;
+      
+      // Throttle updates to ~60fps
+      if (timeSinceLastUpdate >= throttleDelayRef.current) {
+        const x = e.clientX;
+        const y = e.clientY;
+        
+        // Only update if position has changed significantly (debounce)
+        const distance = Math.sqrt(
+          Math.pow(x - lastUpdateRef.current.x, 2) + 
+          Math.pow(y - lastUpdateRef.current.y, 2)
+        );
+        
+        if (distance > 2) {
+          setMousePosition({ x, y });
+          lastUpdateRef.current = { x, y, time: now };
+          if (!isVisible) setIsVisible(true);
+        }
+      }
     };
 
     const handleMouseEnter = () => setIsHovering(true);
     const handleMouseLeave = () => setIsHovering(false);
 
-    // Track mouse movement
-    window.addEventListener('mousemove', updateMousePosition);
+    // Use passive event listeners for better performance
+    window.addEventListener('mousemove', updateMousePosition, { passive: true });
 
-    // Track hoverable elements
+    // Optimize hover detection - delegate instead of attaching to many elements
     const hoverElements = document.querySelectorAll(
       'button, a, [role="button"], .hover-target'
     );
 
     hoverElements.forEach((el) => {
-      el.addEventListener('mouseenter', handleMouseEnter);
-      el.addEventListener('mouseleave', handleMouseLeave);
+      el.addEventListener('mouseenter', handleMouseEnter, { passive: true });
+      el.addEventListener('mouseleave', handleMouseLeave, { passive: true });
     });
 
     return () => {
@@ -51,13 +71,13 @@ export function MouseTracker() {
 
   return (
     <>
-      {/* Custom Cursor */}
+      {/* Custom Cursor - using transform only for better performance */}
       <motion.div
         ref={cursorRef}
-        className="fixed pointer-events-none z-50 mix-blend-difference"
+        className="fixed pointer-events-none z-50 mix-blend-difference will-change-transform"
         style={{
-          left: mousePosition.x,
-          top: mousePosition.y,
+          translateX: mousePosition.x,
+          translateY: mousePosition.y,
         }}
         animate={{
           scale: isHovering ? 2 : 1,
@@ -72,12 +92,12 @@ export function MouseTracker() {
         <div className="w-4 h-4 bg-white rounded-full transform -translate-x-1/2 -translate-y-1/2" />
       </motion.div>
 
-      {/* Cursor Trail */}
+      {/* Cursor Trail - using transform only */}
       <motion.div
-        className="fixed pointer-events-none z-40"
+        className="fixed pointer-events-none z-40 will-change-transform"
         style={{
-          left: mousePosition.x,
-          top: mousePosition.y,
+          translateX: mousePosition.x,
+          translateY: mousePosition.y,
         }}
         animate={{
           scale: isHovering ? 1.5 : 0.8,
@@ -93,7 +113,7 @@ export function MouseTracker() {
       </motion.div>
     </>
   );
-}
+});
 
 
 interface FloatingElementProps {

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, memo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
@@ -8,11 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Badge } from '../ui/badge';
 import { Mail, Phone, MapPin, Clock, CheckCircle, MessageSquare } from 'lucide-react';
 
-interface ModernContactPageProps {
-  onNavigate: (page: string) => void;
-}
-
-export function ModernContactPage({ onNavigate }: ModernContactPageProps) {
+export const ModernContactPage = memo(function ModernContactPage() {
+  const navigate = useNavigate();
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -70,14 +68,14 @@ export function ModernContactPage({ onNavigate }: ModernContactPageProps) {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button
-              onClick={() => onNavigate('home')}
+              onClick={() => navigate('/')}
               className="bg-gradient-primary hover:opacity-90 hover:scale-105 transition-all"
             >
               <span>Back to Home</span>
             </Button>
             <Button
               variant="outline"
-              onClick={() => onNavigate('services')}
+              onClick={() => navigate('/services')}
               className="hover:scale-105 transition-all"
             >
               <span>View Services</span>
@@ -231,7 +229,7 @@ export function ModernContactPage({ onNavigate }: ModernContactPageProps) {
 
                   <div>
                     <Label htmlFor="service" className="text-foreground">Service Needed *</Label>
-                    <Select value={formData.service} onValueChange={(value) => handleInputChange('service', value)}>
+                    <Select value={formData.service} onValueChange={(value: string) => handleInputChange('service', value)}>
                       <SelectTrigger className="mt-2 bg-input-background border-border focus:border-ring transition-colors">
                         <SelectValue placeholder="Select a service" />
                       </SelectTrigger>
@@ -260,7 +258,7 @@ export function ModernContactPage({ onNavigate }: ModernContactPageProps) {
 
                   <div>
                     <Label htmlFor="budget" className="text-foreground">Project Budget</Label>
-                    <Select value={formData.budget} onValueChange={(value) => handleInputChange('budget', value)}>
+                    <Select value={formData.budget} onValueChange={(value: string) => handleInputChange('budget', value)}>
                       <SelectTrigger className="mt-2 bg-input-background border-border focus:border-ring transition-colors">
                         <SelectValue placeholder="Select budget range" />
                       </SelectTrigger>
@@ -346,4 +344,6 @@ export function ModernContactPage({ onNavigate }: ModernContactPageProps) {
       </section>
     </div>
   );
-}
+});
+
+export default ModernContactPage;

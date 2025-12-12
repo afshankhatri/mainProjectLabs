@@ -1,14 +1,12 @@
 import { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '../ui/button';
 import { Switch } from '../ui/switch';
 import { Menu, X, Sun, Moon } from 'lucide-react';
 
-interface ModernHeaderProps {
-  currentPage: string;
-  onNavigate: (page: string) => void;
-}
-
-export function ModernHeader({ currentPage, onNavigate }: ModernHeaderProps) {
+export function ModernHeader() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDark, setIsDark] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -30,11 +28,10 @@ export function ModernHeader({ currentPage, onNavigate }: ModernHeaderProps) {
   }, [isDark]);
 
   const navigation = [
-    { name: 'Home', page: 'home' },
-    { name: 'Services', page: 'services' },
-    { name: 'Portfolio', page: 'portfolio' },
-    { name: 'About', page: 'about' },
-    { name: 'Contact', page: 'contact' },
+    { name: 'Home', path: '/' },
+    { name: 'Services', path: '/services' },
+    { name: 'Portfolio', path: '/portfolio' },
+    { name: 'Contact', path: '/contact' },
   ];
 
   return (
@@ -48,7 +45,7 @@ export function ModernHeader({ currentPage, onNavigate }: ModernHeaderProps) {
           {/* Logo */}
           <div 
             className="font-display text-2xl cursor-pointer transition-colors hover:opacity-80"
-            onClick={() => onNavigate('home')}
+            onClick={() => navigate('/')}
           >
             <span className="text-gradient">BarqLabs</span>
           </div>
@@ -58,10 +55,10 @@ export function ModernHeader({ currentPage, onNavigate }: ModernHeaderProps) {
             {navigation.map((item) => (
               <button
                 key={item.name}
-                onClick={() => onNavigate(item.page)}
+                onClick={() => navigate(item.path)}
                 className={`
                   px-4 py-2 rounded-xl transition-all duration-200 text-sm font-medium
-                  ${currentPage === item.page
+                  ${location.pathname === item.path
                     ? 'bg-primary text-primary-foreground shadow-sm'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                   }
@@ -103,12 +100,12 @@ export function ModernHeader({ currentPage, onNavigate }: ModernHeaderProps) {
                 <button
                   key={item.name}
                   onClick={() => {
-                    onNavigate(item.page);
+                    navigate(item.path);
                     setIsMenuOpen(false);
                   }}
                   className={`
                     text-left px-4 py-3 rounded-xl transition-all duration-200
-                    ${currentPage === item.page
+                    ${location.pathname === item.path
                       ? 'bg-primary text-primary-foreground'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                     }
@@ -124,10 +121,5 @@ export function ModernHeader({ currentPage, onNavigate }: ModernHeaderProps) {
     </header>
   );
 }
-
-
-
-
-
 
 // i am here on merging of header files ..... modernheader and header in layout folder
