@@ -5809,10 +5809,6 @@ button:hover span {
   transform: rotateX(5deg);
 }
 
-.cursor-glow {
-  cursor: none;
-}
-
 .glass {
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
