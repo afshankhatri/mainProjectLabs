@@ -65,7 +65,7 @@ export default function App() {
       <DynamicBackground />
       
       {/* Custom Mouse Tracker */}
-      <MouseTracker />
+      {/* <MouseTracker /> -- no need for this will remove the code related to this component later */}
 
       {/* Loading Animation */}
       <AnimatePresence>

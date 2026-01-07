@@ -72,7 +72,7 @@ export const MouseTracker = memo(function MouseTracker() {
   return (
     <>
       {/* Custom Cursor - using transform only for better performance */}
-      <motion.div
+      {/* <motion.div
         ref={cursorRef}
         className="fixed pointer-events-none z-50 mix-blend-difference will-change-transform"
         style={{
@@ -90,10 +90,10 @@ export const MouseTracker = memo(function MouseTracker() {
         }}
       >
         <div className="w-4 h-4 bg-white rounded-full transform -translate-x-1/2 -translate-y-1/2" />
-      </motion.div>
+      </motion.div> */}
 
       {/* Cursor Trail - using transform only */}
-      <motion.div
+      {/* <motion.div
         className="fixed pointer-events-none z-40 will-change-transform"
         style={{
           translateX: mousePosition.x,
@@ -110,7 +110,7 @@ export const MouseTracker = memo(function MouseTracker() {
         }}
       >
         <div className="w-8 h-8 border border-primary rounded-full transform -translate-x-1/2 -translate-y-1/2" />
-      </motion.div>
+      </motion.div> */}
     </>
   );
 });

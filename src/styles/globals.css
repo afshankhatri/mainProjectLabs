@@ -200,6 +200,7 @@
 html {
   font-size: var(--font-size);
   font-family: 'Inter', sans-serif;
+  cursor: auto;
 }
 
 /* Custom font classes */
@@ -436,11 +437,6 @@ button:hover span {
 
 .rotate-x:hover {
   transform: rotateX(5deg);
-}
-
-/* Cursor Effects */
-.cursor-glow {
-  cursor: none;
 }
 
 /* Glass Morphism */
